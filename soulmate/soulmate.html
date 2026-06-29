@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoleMate - High-Performance Sneakers</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Inter Font and Custom Animations -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1f2937;
+            /* Tailwind gray-800 equivalent */
+            color: #f3f4f6;
+            /* Tailwind gray-100 equivalent */
+        }
+
+        .main-content {
+            min-height: calc(100vh - 150px);
+        }
+
+        /* --- CUSTOM ANIMATIONS --- */
+
+        /* 1. Hero Text Fade-In */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fadeInUp {
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        /* Delay utilities for sequential entrance */
+        .animate-delay-300 {
+            animation-delay: 0.3s;
+        }
+
+        .animate-delay-600 {
+            animation-delay: 0.6s;
+        }
+
+        /* 2. Hero Visual Motion Effect (Simulating video/energy) */
+        @keyframes pulseShadow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+                /* red-500 shadow subtle */
+            }
+
+            50% {
+                box-shadow: 0 0 25px rgba(239, 68, 68, 0.8);
+                /* red-500 shadow bright */
+            }
+        }
+
+        .hero-visual-motion {
+            animation: pulseShadow 3s infinite alternate;
+        }
+
+        /* Video background for hero */
+        .hero-video {
+            position: absolute;
+            inset: 0;
+            /* top:0; right:0; bottom:0; left:0 */
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            opacity: 1;
+        }
+
+        .hero-video-overlay {
+            position: relative;
+            /* creates a stacking context above the video */
+            z-index: 10;
+        }
+
+        /* subtle gradient overlay above the video to improve text contrast */
+        .hero-gradient {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(17, 24, 39, 0.45) 0%, rgba(17, 24, 39, 0.6) 100%);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* 3. Product Card Hover Effect */
+        .card-animation {
+            transition: transform 0.3s ease-out, box-shadow 0.3s ease-out, border-color 0.3s ease-out;
+        }
+
+        .card-animation:hover {
+            transform: translateY(-8px) scale(1.02);
+            /* Lift and slight scale */
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            /* Stronger shadow */
+            border-color: #ef4444;
+            /* Highlight border with red-500 */
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+
+
+
+    <!-- Header & Navigation -->
+    <header class="bg-gray-900 shadow-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo/Brand Name -->
+                <div class="flex-shrink-0">
+                    <a href="#" onclick="setView('home'); return false;"
+                        class="text-3xl font-extrabold text-red-500 tracking-wider">
+                        SOLE<span class="text-white">MATE</span>
+                    </a>
+                </div>
+
+                <!-- Navigation Links (Hidden on Mobile) -->
+                <nav class="hidden sm:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#" onclick="setView('home'); return false;"
+                            class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition duration-150">Shop</a>
+                        <a href="#" onclick="setView('about'); return false;"
+                            class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition duration-150">About</a>
+                        <a href="#" onclick="setView('contact'); return false;"
+                            class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition duration-150">Contact</a>
+                    </div>
+                </nav>
+
+                <!-- Cart Button -->
+                <div class="ml-4 flex items-center md:ml-6">
+                    <button id="cartButton" onclick="setView('cart')"
+                        class="p-2 border border-gray-700 rounded-full text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-red-500 relative transition duration-150">
+                        <!-- Icon (Simple SVG for Shopping Bag) -->
+                        <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                        </svg>
+                        <span id="cartCount"
+                            class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+                            0
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area (Dynamic View Rendering) -->
+    <main class="main-content max-w-7xl mx-auto p-4 sm:p-6 lg:p-8" id="appRoot">
+        <!-- Content will be injected here (Home, Detail, Cart) -->
+    </main>
+
+    <!-- Custom Message/Modal Box -->
+    <div id="customMessageBox"
+        class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden flex items-center justify-center z-[100]">
+        <div class="bg-white p-6 rounded-lg shadow-2xl max-w-sm w-full transform transition-all">
+            <h3 class="text-xl font-bold text-gray-900 mb-4">Notification</h3>
+            <p id="messageText" class="text-gray-700 mb-6">This is a message.</p>
+            <button onclick="hideCustomMessage()"
+                class="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-2 rounded-md transition duration-150">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 mt-12 py-8 border-t border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-400">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-6">
+                <div>
+                    <h4 class="font-bold text-white mb-2">Company</h4>
+                    <ul class="space-y-1">
+                        <li><a href="#" onclick="showCustomMessage('Careers Information coming soon.'); return false;"
+                                class="hover:text-red-500">Careers</a></li>
+                        <li><a href="#" onclick="showCustomMessage('Press Releases coming soon.'); return false;"
+                                class="hover:text-red-500">Press</a></li>
+                        <li><a href="#"
+                                onclick="showCustomMessage('Partnerships Information coming soon.'); return false;"
+                                class="hover:text-red-500">Partnerships</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-2">Support</h4>
+                    <ul class="space-y-1">
+                        <li><a href="#" onclick="showCustomMessage('FAQs are being developed.'); return false;"
+                                class="hover:text-red-500">FAQ</a></li>
+                        <li><a href="#" onclick="showCustomMessage('Shipping Policy being finalized.'); return false;"
+                                class="hover:text-red-500">Shipping</a></li>
+                        <li><a href="#" onclick="showCustomMessage('Returns Policy being finalized.'); return false;"
+                                class="hover:text-red-500">Returns</a></li>
+                    </ul>
+                </div>
+                <div class="col-span-2 md:col-span-2">
+                    <h4 class="font-bold text-white mb-2">Subscribe to our Newsletter</h4>
+                    <p class="mb-4">Get the latest drops and deals!</p>
+                    <form onsubmit="subscribe(event)" class="flex justify-center">
+                        <input type="email" placeholder="Your email" required
+                            class="p-2 rounded-l-md text-gray-900 focus:outline-none w-full max-w-xs">
+                        <button type="submit"
+                            class="bg-red-500 hover:bg-red-600 text-white p-2 rounded-r-md transition duration-150">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            <p>&copy; 2025 SoleMate. All rights reserved. | Design for High Contrast and Color Flexibility.</p>
+        </div>
+    </footer>
+
+
+    <script>
+        // --- DATA AND STATE MANAGEMENT ---
+        const products = [
+            { id: 1, name: "Jordan", price: 129.99, color: "Vibrant Blue", category: "Casual", img: "/sole images/jordan red and black.jpg", description: "Engineered for comfort. Features dynamic cushioning and a breathable upper mesh. Perfect for long distances or daily training. A deep, vibrant blue that commands attention." },
+            { id: 2, name: "Jordan", price: 89.99, color: "Clean White", category: "Casual", img: "/sole images/jordan yellow.jpg", description: "A timeless silhouette in clean white leather. Versatile and durable for everyday urban exploration. The ultimate minimalist statement piece." },
+            { id: 3, name: "Apex Trainer ", price: 149.99, color: "Fiery Red", category: "Training", img: "/sole images/force 1.png", description: "Maximum stability and support for intense workouts. Non-marking sole and responsive heel counter. Finished in an aggressive, fiery red." },
+            { id: 4, name: "Airforce", price: 119.99, color: "Deep Green", category: "Outdoor", img: "/sole images/Luis vuitton.png", description: "Rugged and weatherproof design for trails and light hikes. Excellent grip and ankle support. A subdued deep green that blends with nature." },
+            { id: 5, name: "Sunset Glide", price: 99.99, color: "Electric Yellow", category: "Running", img: "/sole images/air jordan 1.png", description: "Lightweight running shoe with maximum energy return. Ideal for short, fast runs. Eye-catching electric yellow ensures you stand out." },
+            { id: 6, name: "Jordan", price: 139.99, color: "Sleek Black", category: "Casual", img: "/sole images/orange.jpg", description: "A sleek, all-black design utilizing premium synthetic materials. Modern aesthetics meets all-day wearability. Stealthy and sophisticated." }
+        ];
+
+        // External hero video URL - replace with your own hosted video URL
+        const heroVideoUrl = "/sole images/jordan green.mp4";
+        // Poster image for the hero video (should be an image file)
+        const heroPosterUrl = "/sole images/jordan 23.png";
+
+        let cart = JSON.parse(localStorage.getItem('solemateCart')) || [];
+        let currentView = 'home';
+        let currentProductDetailId = null;
+
+        const appRoot = document.getElementById('appRoot');
+        const cartCountElement = document.getElementById('cartCount');
+
+        // --- UTILITY FUNCTIONS ---
+
+        /**
+         * Safely shows a custom message box instead of using alert().
+         * @param {string} message - The message to display.
+         */
+        function showCustomMessage(message) {
+            document.getElementById('messageText').textContent = message;
+            document.getElementById('customMessageBox').classList.remove('hidden');
+            document.getElementById('customMessageBox').classList.add('flex');
+        }
+
+        /**
+         * Hides the custom message box.
+         */
+        function hideCustomMessage() {
+            document.getElementById('customMessageBox').classList.add('hidden');
+            document.getElementById('customMessageBox').classList.remove('flex');
+        }
+
+        /**
+         * Updates the cart count in the header.
+         */
+        function updateCartCount() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCountElement.textContent = totalItems;
+        }
+
+        /**
+         * Simulates a newsletter subscription.
+         * @param {Event} e - The form submission event.
+         */
+        function subscribe(e) {
+            e.preventDefault();
+            const email = e.target.querySelector('input[type="email"]').value;
+            showCustomMessage(`Thank you for subscribing, ${email}! Welcome to the SoleMate family.`);
+            e.target.reset();
+        }
+
+        // --- CART LOGIC ---
+
+        /**
+         * Adds a product to the cart or increments its quantity.
+         * @param {number} productId - The ID of the product to add.
+         */
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            localStorage.setItem('solemateCart', JSON.stringify(cart));
+            updateCartCount();
+            showCustomMessage(`${product.name} added to cart!`);
+
+            // If we are in the cart view, re-render it
+            if (currentView === 'cart') {
+                renderCart();
+            }
+        }
+
+        /**
+         * Removes an item completely from the cart.
+         * @param {number} productId - The ID of the product to remove.
+         */
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            localStorage.setItem('solemateCart', JSON.stringify(cart));
+            updateCartCount();
+            renderCart();
+        }
+
+        /**
+         * Updates the quantity of an item in the cart.
+         * @param {number} productId - The ID of the product to update.
+         * @param {number} delta - The change in quantity (+1 or -1).
+         */
+        function updateQuantity(productId, delta) {
+            const item = cart.find(i => i.id === productId);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    localStorage.setItem('solemateCart', JSON.stringify(cart));
+                    updateCartCount();
+                    renderCart();
+                }
+            }
+        }
+
+        // --- RENDERING FUNCTIONS ---
+
+        /**
+         * Renders the product grid and hero section (Home View).
+         */
+        function renderHome() {
+            // 1. Hero Section
+            const hero = `
+                <section class="mb-12 pt-8 bg-gray-700 p-8 rounded-xl shadow-2xl relative overflow-hidden">
+                    <div class="md:flex items-center justify-between">
+                        <!-- full-bleed video background positioned at the section level -->
+                        <video class="hero-video" autoplay muted loop playsinline poster="${heroPosterUrl}">
+                            <source src="${heroVideoUrl}" type="video/mp4">
+                        </video>
+                        <div class="hero-gradient" aria-hidden="true"></div>
+
+                        <div class="hero-video-overlay">
+                            <div class="md:flex items-center justify-between">
+                                <div class="md:w-1/2 mb-6 md:mb-0">
+                                    <!-- Animated Text Elements -->
+                                    <h1 class="text-5xl lg:text-7xl font-extrabold text-white leading-tight animate-fadeInUp">
+                                        <span class="text-red-500">Unleash</span> Your Next Stride.
+                                    </h1>
+                                    <p class="mt-4 text-xl text-gray-300 max-w-lg animate-fadeInUp animate-delay-300">
+                                        Discover the perfect blend of performance, style, and innovation. New arrivals drop weekly.
+                                    </p>
+                                    <!-- Animated Button -->
+                                    <button onclick="document.getElementById('productGrid').scrollIntoView({ behavior: 'smooth' });" class="mt-8 bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition duration-300 transform hover:scale-105 animate-fadeInUp animate-delay-600">
+                                        Shop New Arrivals
+                                    </button>
+                                </div>
+                                <div class="md:w-1/2 flex justify-center md:justify-end">
+                                    <!-- Decorative image on the right; video itself is full background -->
+                                    <img src="/sole images/orange.jpg" 
+                                         alt="Dynamic high-performance running shoe graphic" 
+                                         class="rounded-lg shadow-xl max-h-80 object-cover hero-visual-motion w-full max-w-md border-4 border-red-500/50">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `;
+
+            // 2. Product Grid Section
+            const productCards = products.map(product => `
+                <!-- Applied 'card-animation' class for hover effect -->
+                <div class="bg-gray-800 rounded-xl shadow-lg overflow-hidden border border-gray-700 card-animation">
+                    <!-- Product Image/Placeholder -->
+                    <img src="${product.img}" onerror="this.onerror=null;this.src='sole images/jordan red and black.jpg';" alt="${product.name}" class="w-full h-48 object-cover object-center">
+                    
+                    <div class="p-5">
+                        <h3 class="text-xl font-bold text-white mb-2">${product.name}</h3>
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-gray-400 text-sm">${product.category}</span>
+                            <!-- Color placeholder image (uses color name as label). Replace URL if you have local assets. -->
+                            <img src="https://placehold.co/40x40/cccccc/000000?text=${encodeURIComponent(product.color)}" alt="${product.color} color" class="w-10 h-10 rounded-full object-cover border border-gray-600">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-extrabold text-red-400">$${product.price.toFixed(2)}</span>
+                            <button onclick="showProductDetail(${product.id})" class="text-sm text-gray-300 hover:text-red-500 transition duration-150">
+                                View Details &rarr;
+                            </button>
+                        </div>
+                        <button onclick="addToCart(${product.id})" class="mt-4 w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-2 rounded-lg transition duration-150 transform hover:scale-[1.02]">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            const grid = `
+                <section class="mt-12">
+                    <h2 class="text-4xl font-extrabold text-white mb-8 border-b-2 border-red-500 pb-2" id="productGrid">Products</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                        ${productCards}
+                    </div>
+                </section>
+            `;
+
+            appRoot.innerHTML = hero + grid;
+        }
+
+        /**
+         * Renders the detailed view for a single product.
+         * @param {number} productId - The ID of the product to display.
+         */
+        function renderProductDetail(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) {
+                renderHome();
+                return;
+            }
+
+            const content = `
+                <div class="bg-gray-800 p-6 sm:p-10 rounded-xl shadow-2xl border border-gray-700">
+                    <button onclick="setView('home')" class="mb-6 inline-flex items-center text-red-500 hover:text-red-400 transition duration-150">
+                        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        Back to Shop
+                    </button>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+                        <!-- Product Image -->
+                        <div>
+                            <img src="${product.img}" onerror="this.onerror=null;this.src='https://placehold.co/400x300/374151/d1d5db?text=Image+Load+Error';" alt="${product.name}" class="w-full rounded-lg shadow-xl object-cover border border-gray-600">
+                        </div>
+
+                        <!-- Product Info -->
+                        <div class="flex flex-col justify-center">
+                            <h1 class="text-4xl font-extrabold text-white mb-2">${product.name}</h1>
+                            <p class="text-gray-400 mb-4">${product.description}</p>
+                            
+                            <div class="mb-6">
+                                <span class="text-gray-400 text-sm">Category:</span>
+                                <p class="text-lg text-white font-semibold">${product.category}</p>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <span class="text-gray-400 text-sm">Color:</span>
+                                <p class="text-lg text-white font-semibold">${product.color}</p>
+                            </div>
+                            
+                            <div class="mb-8">
+                                <span class="text-4xl font-extrabold text-red-400">$${product.price.toFixed(2)}</span>
+                            </div>
+                            
+                            <div class="flex gap-4">
+                                <button onclick="addToCart(${product.id}); setView('home');" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-lg transition duration-150 transform hover:scale-105">
+                                    Add to Cart
+                                </button>
+                                <button onclick="setView('home')" class="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 rounded-lg transition duration-150">
+                                    Continue Shopping
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            appRoot.innerHTML = content;
+        }
+
+        /**
+         * Renders the shopping cart.
+         */
+        function renderCart() {
+            if (cart.length === 0) {
+                const emptyCart = `
+                    <div class="bg-gray-800 p-10 rounded-xl shadow-2xl border border-gray-700 text-center">
+                        <h2 class="text-3xl font-extrabold text-white mb-4">Your Cart is Empty</h2>
+                        <p class="text-gray-400 mb-8">Add some awesome sneakers to get started!</p>
+                        <button onclick="setView('home')" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-lg transition duration-150">
+                            Continue Shopping
+                        </button>
+                    </div>
+                `;
+                appRoot.innerHTML = emptyCart;
+                return;
+            }
+
+            const cartItems = cart.map(item => `
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 flex flex-col sm:flex-row gap-4 sm:gap-6 items-center justify-between">
+                    <div class="flex items-center gap-4 w-full sm:w-auto">
+                        <img src="${item.img}" onerror="this.onerror=null;this.src='https://placehold.co/150x150/374151/d1d5db?text=Image+Error';" alt="${item.name}" class="w-20 h-20 object-cover rounded">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-bold text-white">${item.name}</h3>
+                            <p class="text-gray-400 text-sm">${item.category} | ${item.color}</p>
+                            <p class="text-red-400 font-bold mt-1">$${item.price.toFixed(2)}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-3">
+                        <button onclick="updateQuantity(${item.id}, -1)" class="bg-gray-700 hover:bg-gray-600 text-white w-8 h-8 rounded transition">-</button>
+                        <span class="text-white font-bold min-w-8 text-center">${item.quantity}</span>
+                        <button onclick="updateQuantity(${item.id}, 1)" class="bg-gray-700 hover:bg-gray-600 text-white w-8 h-8 rounded transition">+</button>
+                    </div>
+                    
+                    <div class="text-right">
+                        <p class="text-gray-400 text-sm mb-2">Subtotal</p>
+                        <p class="text-lg font-bold text-white mb-2">$${(item.price * item.quantity).toFixed(2)}</p>
+                        <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-400 text-sm transition">Remove</button>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+            const cartContent = `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2">
+                        <h2 class="text-3xl font-extrabold text-white mb-6">Shopping Cart</h2>
+                        <div class="space-y-4">
+                            ${cartItems}
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 h-fit sticky top-20">
+                        <h3 class="text-2xl font-bold text-white mb-6">Order Summary</h3>
+                        <div class="space-y-3 mb-6 pb-6 border-b border-gray-700">
+                            <div class="flex justify-between text-gray-400">
+                                <span>Subtotal:</span>
+                                <span>$${total.toFixed(2)}</span>
+                            </div>
+                            <div class="flex justify-between text-gray-400">
+                                <span>Shipping:</span>
+                                <span>Free</span>
+                            </div>
+                            <div class="flex justify-between text-gray-400">
+                                <span>Tax:</span>
+                                <span>Calculated at checkout</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-xl font-bold text-white mb-6">
+                            <span>Total:</span>
+                            <span class="text-red-400">$${total.toFixed(2)}</span>
+                        </div>
+                        <button onclick="showCustomMessage('Checkout functionality coming soon!');" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-lg transition duration-150 mb-3">
+                            Proceed to Checkout
+                        </button>
+                        <button onclick="setView('home')" class="w-full bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 rounded-lg transition duration-150">
+                            Continue Shopping
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            appRoot.innerHTML = cartContent;
+        }
+
+        /**
+         * Renders the About Us page.
+         */
+        function renderAbout() {
+            const content = `
+                <div class="space-y-12 relative overflow-hidden p-8 rounded-xl shadow-2xl border border-gray-700" style="background-image: url('/sole images/air jordan 4.png'); background-size: cover; background-position: center; background-repeat: no-repeat;">
+                    <!-- dark overlay for improved contrast -->
+                    <div class="absolute inset-0 bg-black/40 pointer-events-none rounded-xl"></div>
+                    <!-- Hero Section -->
+                    <section class="relative bg-gradient-to-r from-gray-800/30 to-gray-900/30 p-8 lg:p-12 rounded-xl shadow-2xl border border-gray-700 text-center">
+                      <div>  <h1 class="text-3xl lg:text-6xl font-extrabold text-white mb-4">
+                            About <span class="text-red-500">SoleMate</span>
+                        </h1>
+                         <p class="text-base lg:text-xl text-gray-100 mx-auto max-w-2xl">
+                            Redefining sneaker culture since 2025. Premium footwear for those who demand style, comfort, and authenticity.
+                        </p>
+                    </section>
+
+                    <!-- Our Story -->
+                    <section class="bg-gray-800 p-8 rounded-xl border border-gray-700">
+                        <h2 class="text-3xl font-extrabold text-white mb-6 border-b-2 border-red-500 pb-3">Our Story</h2>
+                        <p class="text-gray-300 text-lg leading-relaxed mb-4">
+                            SoleMate was founded in 2025 with a simple mission: to deliver world-class sneakers that combine cutting-edge design with uncompromising comfort. Born from a passion for footwear culture, we've created a platform where sneaker enthusiasts can discover, celebrate, and own the shoes they love.
+                        </p>
+                        <p class="text-gray-300 text-lg leading-relaxed">
+                            Every pair in our collection is curated with precision, ensuring that whether you're an athlete, a street style icon, or a casual enthusiast, you'll find the perfect sole mate for your lifestyle.
+                        </p>
+                    </section>
+
+                    <!-- What We Sell -->
+                    <section class="bg-gray-800 p-8 rounded-xl border border-gray-700">
+                        <h2 class="text-3xl font-extrabold text-white mb-6 border-b-2 border-red-500 pb-3">What We Sell</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="bg-gray-700 p-6 rounded-lg">
+                                <h3 class="text-xl font-bold text-red-400 mb-3 flex items-center justify-center md:justify-start gap-2">
+                                    <i class="fa-solid fa-person-running w-5 h-5 text-white"></i>
+                                    <span>Running Shoes</span>
+                                </h3>
+                                <p class="text-gray-300">
+                                    High-performance sneakers engineered for speed, comfort, and endurance. Perfect for daily training or competitive athletes.
+                                </p>
+                            </div>
+                            <div class="bg-gray-700 p-6 rounded-lg">
+                                <h3 class="text-xl font-bold text-red-400 mb-3 flex items-center justify-center md:justify-start gap-2">
+                                    <i class="fa-solid fa-shoe-prints w-5 h-5 text-white"></i>
+                                    <span>Casual Sneakers</span>
+                                </h3>
+                                <p class="text-gray-300">
+                                    Versatile, stylish footwear for everyday wear. From minimalist designs to bold statements, we've got your street style covered.
+                                </p>
+                            </div>
+                            <div class="bg-gray-700 p-6 rounded-lg">
+                                <h3 class="text-xl font-bold text-red-400 mb-3 flex items-center justify-center md:justify-start gap-2">
+                                    <i class="fa-solid fa-dumbbell w-5 h-5 text-white"></i>
+                                    <span>Training Shoes</span>
+                                </h3>
+                                <p class="text-gray-300">
+                                    Maximum stability and support for intense workouts. Built with premium materials for durability and performance.
+                                </p>
+                            </div>
+                            <div class="bg-gray-700 p-6 rounded-lg">
+                                <h3 class="text-xl font-bold text-red-400 mb-3 flex items-center justify-center md:justify-start gap-2">
+                                    <i class="fa-solid fa-mountain w-5 h-5 text-white"></i>
+                                    <span>Outdoor Footwear</span>
+                                </h3>
+                                <p class="text-gray-300">
+                                    Rugged, weatherproof designs for adventure. Excellent grip and ankle support for trails and outdoor exploration.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Founded Year -->
+                    <section class="bg-gradient-to-r from-red-900 to-red-800 p-8 rounded-xl shadow-lg border border-red-700 text-center">
+                        <p class="text-gray-200 text-lg mb-2">Since</p>
+                        <h3 class="text-6xl font-extrabold text-white mb-4">2025</h3>
+                        <p class="text-gray-100 text-lg">
+                            A year of innovation, passion, and dedication to delivering the best sneakers to sneaker lovers worldwide.
+                        </p>
+                    </section>
+
+                    <!-- Call to Action -->
+                    <section class="text-center">
+                        <h3 class="text-2xl font-bold text-white mb-4">Ready to Find Your Perfect Pair?</h3>
+                        <button onclick="setView('home')" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-lg transition duration-150 transform hover:scale-105 shadow-lg">
+                            Shop Now
+                        </button>
+                    </section>
+                </div>
+            `;
+            appRoot.innerHTML = content;
+        }
+
+        /**
+         * Renders the Contact Us page with social media and email.
+         */
+        function renderContact() {
+            const content = `
+                <div class="relative overflow-hidden p-8 rounded-xl shadow-2xl border border-gray-700" style="background-image: url('/sole images/jordan 23.png'); background-size: cover; background-position: center; background-repeat: no-repeat;">
+                    <!-- dark overlay for contrast -->
+                    <div class="absolute inset-0 bg-black/45 pointer-events-none rounded-xl"></div>
+
+                    <div class="relative space-y-12">
+                        <!-- Hero Section -->
+                        <section class="p-12 rounded-xl">
+                            <h1 class="text-5xl lg:text-6xl font-extrabold text-white mb-4">
+                                Get in <span class="text-red-500">Touch</span>
+                            </h1>
+                            <p class="text-xl text-gray-200 max-w-2xl">
+                                Have questions? Want to collaborate? We'd love to hear from you. Connect with SoleMate across all platforms.
+                            </p>
+                        </section>
+
+                        <!-- Email Section -->
+                        <section class="p-8 rounded-xl text-center">
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-4"><i class="fa-solid fa-envelope mr-2 text-white" aria-hidden="true"></i> Email Us</h2>
+                            <p class="text-gray-200 text-base sm:text-lg mb-4">
+                                Reach out to us directly at:
+                            </p>
+                            <a href="mailto:info@solemate.com" class="block w-full sm:inline-block sm:w-auto mx-auto bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-lg transition duration-150 transform hover:scale-105 text-center truncate" aria-label="Email SoleMate">info@solemate.com</a>
+                        </section>
+
+                        <!-- Social Media Section -->
+                        <section class="p-8 rounded-xl">
+                            <h2 class="text-3xl font-extrabold text-white mb-8 border-b-2 border-red-500 pb-3 text-center">Follow Us on Social Media</h2>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <!-- Facebook -->
+                                <a href="https://www.facebook.com/solemate" target="_blank" rel="noopener noreferrer" class="bg-gray-700/70 hover:bg-blue-600/90 p-8 rounded-lg transition duration-150 transform hover:scale-105 text-center">
+                                    <div class="text-4xl mb-3"><i class="fa-brands fa-facebook-f text-white" aria-hidden="true"></i></div>
+                                    <h3 class="text-xl font-bold text-white mb-2">Facebook</h3>
+                                    <p class="text-gray-300 text-sm">@solemate</p>
+                                </a>
+
+                                <!-- Instagram -->
+                                <a href="https://www.instagram.com/solemate" target="_blank" rel="noopener noreferrer" class="bg-gray-700/70 hover:bg-pink-600/90 p-8 rounded-lg transition duration-150 transform hover:scale-105 text-center">
+                                    <div class="text-4xl mb-3"><i class="fa-brands fa-instagram text-white" aria-hidden="true"></i></div>
+                                    <h3 class="text-xl font-bold text-white mb-2">Instagram</h3>
+                                    <p class="text-gray-300 text-sm">@solemate</p>
+                                </a>
+
+                                <!-- X (formerly Twitter) -->
+                                <a href="https://x.com/solemate" target="_blank" rel="noopener noreferrer" class="bg-gray-700/70 hover:bg-blue-400/90 p-8 rounded-lg transition duration-150 transform hover:scale-105 text-center">
+                                    <div class="text-4xl mb-3"><i class="fa-brands fa-x text-white" aria-hidden="true"></i></div>
+                                    <h3 class="text-xl font-bold text-white mb-2">Twitter</h3>
+                                    <p class="text-gray-300 text-sm">@solemate</p>
+                                </a>
+
+                                <!-- TikTok -->
+                                <a href="https://www.tiktok.com/@solemate" target="_blank" rel="noopener noreferrer" class="bg-black/90 hover:bg-gray-900 p-8 rounded-lg transition duration-150 transform hover:scale-105 text-center border border-black">
+                                    <div class="text-4xl mb-3"><i class="fa-brands fa-tiktok text-white" aria-hidden="true"></i></div>
+                                    <h3 class="text-xl font-bold text-white mb-2">TikTok</h3>
+                                    <p class="text-gray-300 text-sm">@solemate</p>
+                                </a>
+                            </div>
+                        </section>
+
+                        <!-- Hours Section -->
+                        <section class="p-8 rounded-xl">
+                            <h2 class="text-2xl font-bold text-white mb-6"> Hours & Support</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-gray-100">
+                                <div>
+                                    <h3 class="text-lg font-semibold mb-2">Customer Support</h3>
+                                    <p>Monday - Friday: 9:00 AM - 6:00 PM EST</p>
+                                    <p>Saturday: 10:00 AM - 4:00 PM EST</p>
+                                    <p>Sunday: Closed</p>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold mb-2">Response Time</h3>
+                                    <p>Email inquiries: 24-48 hours</p>
+                                    <p>Social Media: 12-24 hours</p>
+                                    <p>We aim to respond as quickly as possible!</p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Call to Action -->
+                        <section class="text-center">
+                            <h3 class="text-2xl font-bold text-white mb-4">Ready to Explore Our Collection?</h3>
+                            <button onclick="setView('home')" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-lg transition duration-150 transform hover:scale-105 shadow-lg">
+                                Back to Shop
+                            </button>
+                        </section>
+                    </div>
+                </div>
+            `;
+            appRoot.innerHTML = content;
+        }
+
+        /**
+         * Shows the detailed view for a product by ID.
+         * @param {number} productId - The ID of the product to display.
+         */
+        function showProductDetail(productId) {
+            currentProductDetailId = productId;
+            setView('detail');
+        }
+
+        /**
+         * Sets the current view and renders the appropriate content.
+         * @param {string} view - The view name ('home', 'detail', 'cart', 'about', or 'contact').
+         */
+        function setView(view) {
+            currentView = view;
+            if (view === 'home') {
+                renderHome();
+            } else if (view === 'detail' && currentProductDetailId) {
+                renderProductDetail(currentProductDetailId);
+            } else if (view === 'cart') {
+                renderCart();
+            } else if (view === 'about') {
+                renderAbout();
+            } else if (view === 'contact') {
+                renderContact();
+            } else {
+                renderHome();
+            }
+        }
+
+        // --- INITIALIZATION ---
+        // Load cart count on page load
+        window.addEventListener('DOMContentLoaded', function () {
+            updateCartCount();
+            renderHome();
+        });
+    </script>
+</body>
+
+</html>
